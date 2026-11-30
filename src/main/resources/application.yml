@@ -32,37 +32,6 @@ spring:
               uri: ${BOOKING_URI:http://localhost:8083}
               predicates:
                 - Path=/api/bookings/**
-            - id: cas-openapi
-              uri: ${CAS_URI:http://localhost:8081}
-              predicates:
-                - Path=/docs/cas/**
-              filters:
-                - RewritePath=/cas/(?<segment>.*), /$\{segment}
-            - id: business-openapi
-              uri: ${BUSINESS_URI:http://localhost:8082}
-              predicates:
-                - Path=/docs/business/**
-              filters:
-                - RewritePath=/business/(?<segment>.*), /$\{segment}
-            - id: booking-openapi
-              uri: ${BOOKING_URI:http://localhost:8083}
-              predicates:
-                - Path=/docs/booking/**
-              filters:
-                - RewritePath=/booking/(?<segment>.*), /$\{segment}
-
-springdoc:
-  swagger-ui:
-    path: /index.html
-    disable-swagger-default-url: true
-    urls-primary-name: rezerv-business
-    urls:
-      - name: rezerv-cas
-        url: /docs/cas/v3/api-docs
-      - name: rezerv-business
-        url: /docs/business/v3/api-docs
-      - name: rezerv-booking
-        url: /docs/booking/v3/api-docs
 
 rezerv:
   jwt:
@@ -74,12 +43,6 @@ rezerv:
       - /api/auth/refresh
       - /api/business/public/**
       - /api/bookings/public/**
-      - /index.html
-      - /swagger-ui.html
-      - /swagger-ui/**
-      - /webjars/**
-      - /v3/api-docs/**
-      - /docs/**
 
 logging:
   pattern:
