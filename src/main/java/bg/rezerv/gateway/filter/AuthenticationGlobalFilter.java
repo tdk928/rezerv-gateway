@@ -71,23 +71,26 @@ public class AuthenticationGlobalFilter implements GlobalFilter, Ordered {
             log.info("Public {} {}", request.getMethod(), path);
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
+        return authenticated(exchange, chain, mutated, request, path, correlationId);
+    }
 
+    /** Валиден JWT се превръща в X-User-* headers. Клиентът не може да ги подаде сам. */
+    private Mono<Void> authenticated(ServerWebExchange exchange,
+                                     GatewayFilterChain chain,
+                                     ServerHttpRequest.Builder mutated,
+                                     ServerHttpRequest request,
+                                     String path,
+                                     String correlationId) {
         String token = extractBearerToken(request.getHeaders());
         if (token == null) {
             log.warn("Missing bearer {} {} correlationId={}", request.getMethod(), path, correlationId);
             return unauthorized(exchange, "Missing Authorization header", correlationId);
         }
-
-        JwtClaims claims;
-        try {
-            claims = jwtValidator.validate(token);
-        } catch (InvalidTokenException e) {
-            log.warn("Rejected token {} {} correlationId={} reason={}",
-                    request.getMethod(), path, correlationId, e.getMessage());
+        JwtClaims claims = claimsOrReject(exchange, token, path, correlationId);
+        if (claims == null) {
             return unauthorized(exchange, "Invalid or expired token", correlationId);
         }
         log.info("Authenticated userId={} {} {}", claims.userId(), request.getMethod(), path);
-
         mutated.headers(headers -> {
             headers.set(HeaderNames.X_USER_ID, claims.userId());
             headers.set(HeaderNames.X_USER_ROLES, claims.rolesAsHeader());
@@ -95,8 +98,22 @@ public class AuthenticationGlobalFilter implements GlobalFilter, Ordered {
                 headers.set(HeaderNames.X_COMPANY_ID, claims.companyId());
             }
         });
-
         return chain.filter(exchange.mutate().request(mutated.build()).build());
+    }
+
+    /** null означава, че отговорът 401 вече е описан в лога. Самото писане е при викача. */
+    private JwtClaims claimsOrReject(ServerWebExchange exchange, String token, String path, String correlationId) {
+        try {
+            return jwtValidator.validate(token);
+        } catch (InvalidTokenException e) {
+            log.warn("Rejected token {} {} correlationId={} reason={}",
+                    requestMethod(exchange), path, correlationId, e.getMessage());
+            return null;
+        }
+    }
+
+    private static String requestMethod(ServerWebExchange exchange) {
+        return exchange.getRequest().getMethod().toString();
     }
 
     private boolean isPublicPath(String path) {

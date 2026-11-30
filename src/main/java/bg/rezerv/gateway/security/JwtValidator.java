@@ -27,34 +27,39 @@ public class JwtValidator {
      * @throws InvalidTokenException при невалиден подпис, изтекъл token или липсващи claims
      */
     public JwtClaims validate(String token) {
-        SignedJWT jwt;
+        SignedJWT jwt = parse(token);
+        requireHs256(jwt);
+        return readClaims(jwt);
+    }
+
+    private static SignedJWT parse(String token) {
         try {
-            jwt = SignedJWT.parse(token);
+            return SignedJWT.parse(token);
         } catch (Exception e) {
             throw new InvalidTokenException("Malformed token", e);
         }
+    }
 
+    private static void requireHs256(SignedJWT jwt) {
         if (!JWSAlgorithm.HS256.equals(jwt.getHeader().getAlgorithm())) {
             throw new InvalidTokenException("Unsupported algorithm: " + jwt.getHeader().getAlgorithm());
         }
+    }
 
+    private JwtClaims readClaims(SignedJWT jwt) {
         try {
             if (!jwt.verify(new MACVerifier(secret))) {
                 throw new InvalidTokenException("Invalid signature");
             }
-
             var claims = jwt.getJWTClaimsSet();
-
             Date expiration = claims.getExpirationTime();
             if (expiration == null || expiration.toInstant().isBefore(Instant.now())) {
                 throw new InvalidTokenException("Token expired");
             }
-
             String userId = claims.getSubject();
             if (userId == null || userId.isBlank()) {
                 throw new InvalidTokenException("Missing sub claim");
             }
-
             List<String> roles = claims.getStringListClaim("roles");
             return new JwtClaims(
                     userId,

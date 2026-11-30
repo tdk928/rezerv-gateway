@@ -3,6 +3,8 @@
 > Хроника на всички branches/PR-и. Най-новите отгоре.
 > Формат: `N. branch-name — обобщение`. Детайли: `docs/branches/<branch-name>.md`.
 
+5. **feature/readable-services-and-openapi** — Swagger UI на `/index.html` и JWT проверката е на стъпки. Детайли: `docs/branches/5-feature-readable-services-and-openapi.md`.
+
 4. **feature/request-logs** — Лог за публична заявка, успешен JWT и отказан token. Детайли: `docs/branches/4-feature-request-logs.md`.
 
 3. **feature/modern-junit-suite** — Interview таблица с отказани JWT: счупен текст, чужд подпис, изтекъл token, липсващ `sub`. Детайли: `docs/branches/3-feature-modern-junit-suite.md`.
