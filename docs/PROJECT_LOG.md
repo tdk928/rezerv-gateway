@@ -3,6 +3,8 @@
 > Хроника на всички branches/PR-и. Най-новите отгоре.
 > Формат: `N. branch-name — обобщение`. Детайли: `docs/branches/<branch-name>.md`.
 
+4. **feature/request-logs** — Лог за публична заявка, успешен JWT и отказан token. Детайли: `docs/branches/4-feature-request-logs.md`.
+
 3. **feature/modern-junit-suite** — Interview таблица с отказани JWT: счупен текст, чужд подпис, изтекъл token, липсващ `sub`. Детайли: `docs/branches/3-feature-modern-junit-suite.md`.
 
 2. **feature/characterization-contracts** — Characterization на 401 JSON договора и подмяната на подправен `X-User-Id`. Детайли: `docs/branches/2-feature-characterization-contracts.md`.

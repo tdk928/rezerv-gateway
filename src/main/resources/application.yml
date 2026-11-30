@@ -44,6 +44,10 @@ rezerv:
       - /api/business/public/**
       - /api/bookings/public/**
 
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{correlationId:-}]"
+
 management:
   endpoints:
     web:

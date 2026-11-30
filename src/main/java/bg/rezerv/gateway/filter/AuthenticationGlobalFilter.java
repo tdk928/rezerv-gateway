@@ -68,11 +68,13 @@ public class AuthenticationGlobalFilter implements GlobalFilter, Ordered {
                 });
 
         if (isPublicPath(path)) {
+            log.info("Public {} {}", request.getMethod(), path);
             return chain.filter(exchange.mutate().request(mutated.build()).build());
         }
 
         String token = extractBearerToken(request.getHeaders());
         if (token == null) {
+            log.warn("Missing bearer {} {} correlationId={}", request.getMethod(), path, correlationId);
             return unauthorized(exchange, "Missing Authorization header", correlationId);
         }
 
@@ -80,9 +82,11 @@ public class AuthenticationGlobalFilter implements GlobalFilter, Ordered {
         try {
             claims = jwtValidator.validate(token);
         } catch (InvalidTokenException e) {
-            log.debug("Rejected token for path {} [{}]: {}", path, correlationId, e.getMessage());
+            log.warn("Rejected token {} {} correlationId={} reason={}",
+                    request.getMethod(), path, correlationId, e.getMessage());
             return unauthorized(exchange, "Invalid or expired token", correlationId);
         }
+        log.info("Authenticated userId={} {} {}", claims.userId(), request.getMethod(), path);
 
         mutated.headers(headers -> {
             headers.set(HeaderNames.X_USER_ID, claims.userId());
